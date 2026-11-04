@@ -34,7 +34,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Import signing key
         id: gpg
         env:
@@ -43,9 +42,7 @@ jobs:
           echo "$GPG_PRIVATE_KEY" | gpg --batch --import
           KEYID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/{print $5; exit}')
           echo "keyid=$KEYID" >> "$GITHUB_OUTPUT"
-
-      # Restore what's already published so older apps/commits aren't lost.
-      # First run (nothing published yet) just falls through to an empty repo.
+      # Restore what's already published so older apps/commits aren't lost. First run just falls through to an empty repo.
       - name: Restore existing repo
         run: |
           ostree init --mode=archive-z2 --repo=repo
@@ -53,8 +50,7 @@ jobs:
           ostree pull --repo=repo --mirror live \
             || echo "No existing repo found, starting fresh."
           ostree remote delete --repo=repo live
-
-      # Builds every manifest in apps/ (none yet, so this is a no-op for now)
+      # Builds every manifest in apps/
       - name: Build apps
         run: |
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -67,7 +63,6 @@ jobs:
               build-dir "$manifest"
             echo "::endgroup::"
           done
-
       - name: Update repo metadata
         run: |
           flatpak build-update-repo \
@@ -77,7 +72,6 @@ jobs:
             --generate-static-deltas \
             --prune --prune-depth=3 \
             repo
-
       - name: Assemble site
         run: |
           mkdir -p site
@@ -92,13 +86,11 @@ jobs:
           EOF
           # heredoc above is indented by the YAML block; strip leading whitespace
           sed -i 's/^[[:space:]]*//' "site/$REMOTE_NAME.flatpakrepo"
-          echo "<!doctype html><title>$REMOTE_NAME</title><p>Add with: <code>flatpak remote-add --user $REMOTE_NAME $PAGES_URL/$REMOTE_NAME.flatpakrepo</code>" > site/index.html
-
+          echo "<!DOCTYPE html><title>$REMOTE_NAME</title><code>flatpak remote-add --user $REMOTE_NAME $PAGES_URL/$REMOTE_NAME.flatpakrepo</code>" > site/index.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
-
   deploy:
     needs: build
     runs-on: ubuntu-latest
