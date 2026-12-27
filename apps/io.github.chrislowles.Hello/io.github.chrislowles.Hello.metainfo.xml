@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.chrislowles.Hello</id>
+  <name>bog Hello</name>
+  <summary>Test app for the bog-flatpak remote</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Unlicense</project_license>
+  <developer id="io.github.chrislowles">
+    <name>Chris Lowles</name>
+  </developer>
+  <description>
+    <p>A small window used to check that building, signing, publishing and updating work.</p>
+  </description>
+  <url type="homepage">https://github.com/chrislowles/bog-flatpak</url>
+  <launchable type="desktop-id">io.github.chrislowles.Hello.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-27"/>
+  </releases>
+</component>

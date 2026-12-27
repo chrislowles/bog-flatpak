@@ -1,0 +1,27 @@
+app-id: io.github.chrislowles.Hello
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: bog-hello
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+modules:
+  - name: bog-hello
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 hello.py /app/bin/bog-hello
+      - install -Dm644 io.github.chrislowles.Hello.desktop -t /app/share/applications
+      - install -Dm644 io.github.chrislowles.Hello.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 io.github.chrislowles.Hello.svg -t /app/share/icons/hicolor/scalable/apps
+    sources:
+      - type: file
+        path: hello.py
+      - type: file
+        path: io.github.chrislowles.Hello.desktop
+      - type: file
+        path: io.github.chrislowles.Hello.metainfo.xml
+      - type: file
+        path: io.github.chrislowles.Hello.svg

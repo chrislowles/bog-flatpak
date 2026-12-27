@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=bog Hello
+Comment=Test app for the bog-flatpak remote
+Exec=bog-hello
+Icon=io.github.chrislowles.Hello
+Terminal=false
+Categories=Utility;
