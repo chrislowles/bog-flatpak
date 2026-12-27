@@ -55,14 +55,26 @@ jobs:
         run: |
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           shopt -s nullglob
-          for manifest in apps/*.yml apps/*.yaml apps/*.json; do
+          built=0
+          for dir in apps/*/; do
+            id="$(basename "$dir")"
+            manifest=""
+            for ext in yml yaml json; do
+              [ -f "$dir$id.$ext" ] && { manifest="$dir$id.$ext"; break; }
+            done
+            if [ -z "$manifest" ]; then
+              echo "::warning::No $id.{yml,yaml,json} manifest in $dir, skipping"
+              continue
+            fi
             echo "::group::Building $manifest"
             flatpak-builder --force-clean --disable-rofiles-fuse \
               --install-deps-from=flathub \
               --repo=repo --gpg-sign="${{ steps.gpg.outputs.keyid }}" \
               build-dir "$manifest"
             echo "::endgroup::"
+            built=$((built + 1))
           done
+          [ "$built" -gt 0 ] || { echo "::error::No manifests built"; exit 1; }
       - name: Update repo metadata
         run: |
           flatpak build-update-repo \
